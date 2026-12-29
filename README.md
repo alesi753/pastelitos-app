@@ -3,7 +3,7 @@
 ## Demo online
 
 - [Panel de usuario](https://pastelitos-app-1.onrender.com)
-- [Panel de administración](https://pastelitos-app-1.onrender.com/admin) (PASS DEMO: `STANLEY`)
+- [Panel de administración](https://pastelitos-app-1.onrender.com/admin)
 
 Sistema web full-stack desarrollado para la administración, control de producción y seguimiento de repartos de un emprendimiento local de elaboración de pastelitos artesanales. Creado bajo buenas prácticas de ingeniería de software, arquitectura modular y un flujo de control de versiones profesional.
 
@@ -177,7 +177,7 @@ El repositorio implementa una estrategia de ramas estructurada para asegurar la 
 La aplicación tiene frontend, API y base de datos PostgreSQL como servicios separados. Para desplegarla en Render:
 
 1. Crear una base PostgreSQL y un servicio Web para el backend con directorio raíz `backend`, comando de instalación `npm install` y comando de inicio `npm start`.
-2. Configurar en el backend `NODE_ENV=production`, `DATABASE_URL` con la URL interna de PostgreSQL, `ADMIN_PASS`, `JWT_SECRET`, `GEOAPIFY_API_KEY` y `FRONTEND_URL` con el origen público exacto del frontend. Generar un secreto JWT aleatorio de al menos 32 bytes. No usar la clave demo con datos reales. `GEOAPIFY_API_KEY` es necesaria para el autocompletado y la optimización de rutas.
+2. Configurar en el backend `NODE_ENV=production`, `DATABASE_URL` con la URL interna de PostgreSQL, `ADMIN_PASS`, `JWT_SECRET`, `GEOAPIFY_API_KEY` y `FRONTEND_URL` con el origen público exacto del frontend. Generar un secreto JWT aleatorio de al menos 32 bytes. No reutilizar claves de demo con datos reales. `GEOAPIFY_API_KEY` es necesaria para el autocompletado y la optimización de rutas.
 3. Crear el frontend como sitio estático con directorio raíz `frontend`, comando de build `npm install && npm run build` y directorio de publicación `dist`.
 4. Configurar `VITE_API_URL` en el frontend con la URL pública del backend más `/api`, por ejemplo `https://tu-api.onrender.com/api`. Esta URL es pública; no poner contraseñas ni secretos en variables `VITE_*`.
 5. Cada vez que cambie una variable `VITE_*`, volver a generar el build del frontend.
@@ -228,7 +228,7 @@ Render debe desplegar desde `main`. Integrar primero los cambios desde `dev` a `
 ## Acceso de demostración al panel
 
 - Ingresar desde el [panel de administración](https://pastelitos-app-1.onrender.com/admin).
-- Para habilitarla en una instancia de demo, configurar `ADMIN_PASS=STANLEY` en las variables de entorno del backend. El `JWT_SECRET` debe generarse aleatoriamente y mantenerse privado; nunca se publica ni se comparte.
-- Usar exclusivamente una base de datos con pedidos ficticios. El panel permite consultar y borrar pedidos, así que cualquier persona que conozca la clave puede realizar esas acciones.
-- Antes de cargar datos reales o usar la app de forma privada, cambiar `ADMIN_PASS` por una clave larga y única y generar un `JWT_SECRET` nuevo. En hosting, actualizar las variables de entorno y reiniciar el backend.
+- Para habilitarla en una instancia de demo, configurar `ADMIN_PASS` con una clave larga y única en las variables de entorno del backend. El `JWT_SECRET` debe generarse aleatoriamente y mantenerse privado; nunca se publica ni se comparte.
+- Usar exclusivamente una base de datos con pedidos ficticios. El panel permite consultar y borrar pedidos.
+- Antes de cargar datos reales o usar la app de forma privada, cambiar `ADMIN_PASS` y generar un `JWT_SECRET` nuevo. En hosting, actualizar las variables de entorno y reiniciar el backend.
 - No subir `backend/.env` a GitHub. El archivo está ignorado por Git; `backend/.env.example` solo contiene nombres de variables vacíos.
