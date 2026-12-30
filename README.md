@@ -225,10 +225,16 @@ Render debe desplegar desde `main`. Integrar primero los cambios desde `dev` a `
 
    npm run dev
 
-## Acceso de demostración al panel
+## Probar el panel
 
-- Ingresar desde el [panel de administración](https://pastelitos-app-1.onrender.com/admin).
-- Para habilitarla en una instancia de demo, configurar `ADMIN_PASS` con una clave larga y única en las variables de entorno del backend. El `JWT_SECRET` debe generarse aleatoriamente y mantenerse privado; nunca se publica ni se comparte.
-- Usar exclusivamente una base de datos con pedidos ficticios. El panel permite consultar y borrar pedidos.
-- Antes de cargar datos reales o usar la app de forma privada, cambiar `ADMIN_PASS` y generar un `JWT_SECRET` nuevo. En hosting, actualizar las variables de entorno y reiniciar el backend.
-- No subir `backend/.env` a GitHub. El archivo está ignorado por Git; `backend/.env.example` solo contiene nombres de variables vacíos.
+El usuario demo es de **solo lectura**: muestra pedidos inventados y no puede crear, corregir ni borrar nada.
+
+- Entrar al [panel de administración](https://pastelitos-app-1.onrender.com/admin).
+- Usuario: `<completar>`
+- Clave: `<completar>`
+
+Para activarlo, configurar `DEMO_USER` y `DEMO_PASS` en el backend. Si falta alguna de las dos, el modo demo queda desactivado.
+
+El administrador entra dejando el usuario vacío, con `ADMIN_PASS`, que es privada y no se publica.
+
+Límites por dirección IP: 10 intentos fallidos de ingreso cada 15 minutos, 10 pedidos por hora desde el formulario público (el administrador no tiene límite) y, en modo demo, 10 rutas cada 10 minutos por IP y 60 por hora en total.

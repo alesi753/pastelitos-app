@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { AxiosError } from 'axios';
 import api from '../services/api';
 import AddressAutocomplete, { type AddressLocation } from '../components/AddressAutocomplete';
 import LocationPicker from '../components/LocationPicker';
@@ -56,7 +57,11 @@ export default function ClientOrderView() {
       setSubmitted(true);
     } catch (error) {
       console.error('Error al enviar el pedido:', error);
-      setErrorMessage('No pudimos registrar el pedido. Revisá tu conexión e intentá de nuevo.');
+      const response = error instanceof AxiosError ? error.response : undefined;
+      // El límite de pedidos y el modo demo explican el motivo; el resto usa el mensaje genérico.
+      setErrorMessage(response?.status === 429 || response?.data?.code === 'DEMO_READ_ONLY'
+        ? response.data.message
+        : 'No pudimos registrar el pedido. Revisá tu conexión e intentá de nuevo.');
     } finally {
       setSubmitting(false);
     }

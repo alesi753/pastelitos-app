@@ -1,14 +1,21 @@
 import { Router } from 'express';
 import Order from '../models/order';
 import { login } from '../controllers/auth.controller';
-import { verifyAdmin } from '../middlewares/auth.middleware';
+import { blockDemo, verifyAdmin, verifyViewer } from '../middlewares/auth.middleware';
+import { demoRouteGlobalLimiter, demoRouteLimiter, loginLimiter, orderCreationLimiter } from '../middlewares/rateLimit.middleware';
+import { getDemoOrders } from '../demo/orders';
 import { GeoapifyError, optimizeDeliveryRoute } from '../services/geoapify.service';
 
 const router = Router();
 
-router.post('/login', login);
+router.post('/login', loginLimiter, login);
 
-router.get('/', verifyAdmin, async (_req, res) => {
+router.get('/', verifyViewer, async (_req, res) => {
+  if (res.locals.role === 'demo') {
+    res.json(getDemoOrders());
+    return;
+  }
+
   try {
     const orders = await Order.findAll();
     res.json(orders);
@@ -17,7 +24,7 @@ router.get('/', verifyAdmin, async (_req, res) => {
   }
 });
 
-router.post('/', async (req, res) => {
+router.post('/', blockDemo, orderCreationLimiter, async (req, res) => {
   try {
     const {
       clientName,
@@ -61,7 +68,7 @@ router.post('/', async (req, res) => {
   }
 });
 
-router.post('/optimize-route', verifyAdmin, async (req, res) => {
+router.post('/optimize-route', verifyViewer, demoRouteLimiter, demoRouteGlobalLimiter, async (req, res) => {
   const { deliveryDate, origin, excludedOrderIds } = req.body as {
     deliveryDate?: unknown;
     origin?: { latitude?: unknown; longitude?: unknown; address?: unknown };
@@ -97,7 +104,9 @@ router.post('/optimize-route', verifyAdmin, async (req, res) => {
   }
 
   try {
-    const allOrders = await Order.findAll({ where: { deliveryDate } });
+    const allOrders = res.locals.role === 'demo'
+      ? getDemoOrders().filter((order) => order.deliveryDate === deliveryDate)
+      : await Order.findAll({ where: { deliveryDate } });
     if (allOrders.length === 0) {
       res.status(404).json({ message: 'No hay pedidos para esa fecha.' });
       return;

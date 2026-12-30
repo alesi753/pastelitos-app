@@ -92,6 +92,14 @@ export default function AdminDashboard() {
   const [editingLocation, setEditingLocation] = useState<AddressLocation | null>(null);
   const [locationError, setLocationError] = useState('');
   const [isSavingLocation, setIsSavingLocation] = useState(false);
+  const [showDemoNotice, setShowDemoNotice] = useState(false);
+
+  // El bloqueo lo hace el backend; acá solo se avisa.
+  const noticeDemoBlock = (error: unknown) => {
+    const blocked = error instanceof AxiosError && error.response?.data?.code === 'DEMO_READ_ONLY';
+    if (blocked) setShowDemoNotice(true);
+    return blocked;
+  };
   
   const formatDate = (date: Date) => {
     const year = date.getFullYear();
@@ -139,6 +147,7 @@ export default function AdminDashboard() {
       await api.delete(`/orders/${id}`);
       fetchOrders();
     } catch (error) {
+      if (noticeDemoBlock(error)) return;
       console.error('Error al eliminar el pedido:', error);
     }
   };
@@ -162,6 +171,7 @@ export default function AdminDashboard() {
       setEditingOrderLocation(null);
       setEditingLocation(null);
     } catch (error) {
+      if (noticeDemoBlock(error)) return;
       const message = error instanceof AxiosError ? error.response?.data?.message : undefined;
       setLocationError(typeof message === 'string' ? message : 'No se pudo guardar la ubicación. Intentá de nuevo.');
     } finally {
@@ -206,6 +216,7 @@ export default function AdminDashboard() {
       setDeliveryDate(todayStr);
       fetchOrders();
     } catch (error) {
+      if (noticeDemoBlock(error)) return;
       console.error('Error al guardar el pedido:', error);
       setErrorMsg('No se pudo guardar el pedido. Revisá los datos e intentá de nuevo.');
     }
@@ -659,6 +670,12 @@ export default function AdminDashboard() {
             })}
           </tbody>
         </table>
+      )}
+      {showDemoNotice && (
+        <div className="demo-notice" role="alert">
+          <strong>Modo demo: no tenés permisos para hacer esto</strong>
+          <button type="button" onClick={() => setShowDemoNotice(false)}>Cerrar</button>
+        </div>
       )}
       {editingOrderLocation && editingLocation && (
         <div

@@ -122,3 +122,41 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+
+.demo-banner {
+  position: sticky;
+  top: 0;
+  z-index: 1500;
+  padding: 8px 16px;
+  background: #ffc107;
+  color: #1e1e1e;
+  font-weight: 700;
+  text-align: center;
+}
+
+.demo-notice {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 2100;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 14px 18px;
+  border: 2px solid #ffc107;
+  border-radius: 8px;
+  background: #302b1d;
+  color: #fff;
+  transform: translateX(-50%);
+}
+
+.demo-notice button {
+  padding: 6px 10px;
+  border: 1px solid #666;
+  border-radius: 4px;
+  background: #2a2a2a;
+  color: #fff;
+  cursor: pointer;
+}

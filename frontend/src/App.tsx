@@ -27,19 +27,26 @@ function AppNavigation({ adminToken, onLogout }: AppNavigationProps) {
 function App() {
   const [adminToken, setAdminToken] = useState(() => sessionStorage.getItem('adminToken'));
 
-  const handleLogin = (token: string) => {
+  const [role, setRole] = useState(() => sessionStorage.getItem('adminRole'));
+
+  const handleLogin = (token: string, newRole: string) => {
     sessionStorage.setItem('adminToken', token);
+    sessionStorage.setItem('adminRole', newRole);
+    setRole(newRole);
     setAdminToken(token);
   };
 
   const handleLogout = () => {
     sessionStorage.removeItem('adminToken');
+    sessionStorage.removeItem('adminRole');
+    setRole(null);
     setAdminToken(null);
   };
 
   return (
     <BrowserRouter>
       <AppNavigation adminToken={adminToken} onLogout={handleLogout} />
+      {adminToken && role === 'demo' && <div className="demo-banner">Modo demo: solo lectura</div>}
 
       <Routes>
         <Route path="/" element={<ClientOrderView />} />
