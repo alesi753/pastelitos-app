@@ -3,7 +3,7 @@
 ## Demo online
 
 - [Panel de usuario](https://pastelitos-app-1.onrender.com)
-- [Panel de administración](https://pastelitos-app-1.onrender.com/admin)
+- [Panel de administración](https://pastelitos-app-1.onrender.com/admin) (modo demo, solo lectura: usuario `demo`, clave `demo1234`)
 
 Sistema web full-stack desarrollado para la administración, control de producción y seguimiento de repartos de un emprendimiento local de elaboración de pastelitos artesanales. Creado bajo buenas prácticas de ingeniería de software, arquitectura modular y un flujo de control de versiones profesional.
 
