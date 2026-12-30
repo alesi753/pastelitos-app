@@ -230,8 +230,8 @@ Render debe desplegar desde `main`. Integrar primero los cambios desde `dev` a `
 El usuario demo es de **solo lectura**: muestra pedidos inventados y no puede crear, corregir ni borrar nada.
 
 - Entrar al [panel de administración](https://pastelitos-app-1.onrender.com/admin).
-- Usuario: `<completar>`
-- Clave: `<completar>`
+- Usuario: `demo`
+- Clave: `demo1234`
 
 Para activarlo, configurar `DEMO_USER` y `DEMO_PASS` en el backend. Si falta alguna de las dos, el modo demo queda desactivado.
 
