@@ -86,6 +86,10 @@ export const searchAddresses = async (text: string): Promise<AddressSuggestion[]
   url.searchParams.set('limit', '5');
   url.searchParams.set('lang', 'es');
   url.searchParams.set('apiKey', getApiKey());
+  const areaFilter = process.env.ADDRESS_SEARCH_FILTER?.trim();
+  if (areaFilter) {
+    url.searchParams.set('filter', areaFilter);
+  }
 
   const response = await fetchGeoapify(url);
   const data = await response.json() as { results?: GeoapifyAddressResult[] };

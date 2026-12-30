@@ -126,7 +126,19 @@ El proyecto está estructurado bajo una **arquitectura desacoplada (Client-Serve
 
 ## Búsqueda de direcciones y rutas de reparto
 
-El formulario de pedidos usa el autocompletado de Geoapify para buscar direcciones en todo el mundo. La API key se configura únicamente en el backend mediante `GEOAPIFY_API_KEY`; nunca debe agregarse a una variable `VITE_*` ni al código del frontend. La búsqueda espera a que el usuario deje de escribir antes de consultar al proveedor.
+El formulario de pedidos usa el autocompletado de Geoapify para buscar direcciones, en todo el mundo o solo en la zona que se configure. La API key se configura únicamente en el backend mediante `GEOAPIFY_API_KEY`; nunca debe agregarse a una variable `VITE_*` ni al código del frontend. La búsqueda espera a que el usuario deje de escribir antes de consultar al proveedor.
+
+### Zona de búsqueda (configurable)
+
+La variable opcional `ADDRESS_SEARCH_FILTER` del backend limita las direcciones sugeridas, tanto en el formulario de clientes como en el panel. Se cambia desde el hosting, sin tocar el código.
+
+| Zona | Valor |
+|---|---|
+| 40 km alrededor de Bahía Blanca | `circle:-62.2663,-38.7183,40000` |
+| 30 km alrededor del centro de Buenos Aires | `circle:-58.3816,-34.6037,30000` |
+| Toda Argentina | `countrycode:ar` |
+
+En `circle` van primero la longitud, después la latitud y al final el radio en metros. Hay más opciones en la [documentación de Geoapify](https://apidocs.geoapify.com/docs/geocoding/address-autocomplete/).
 
 ### Cómo se valida una ubicación
 
@@ -134,7 +146,7 @@ El formulario de pedidos usa el autocompletado de Geoapify para buscar direccion
 - El texto devuelto por el geocodificador puede incluir el número escrito aunque el punto sea aproximado o corresponda a otra entrada cercana. Por eso, elegir una sugerencia no garantiza por sí solo la ubicación exacta de la puerta.
 - Antes de guardar un pedido, se puede abrir el mapa y corregir el pin con un clic en la ubicación real. En pedidos existentes, **Corregir pin** actualiza sus coordenadas sin cambiar la dirección escrita.
 - El mapa de ruta, el optimizador y los enlaces de navegación usan las coordenadas guardadas. Si Google Maps muestra otra dirección, primero hay que corregir el pin; cambiar solo el texto no corrige la ubicación.
-- Geoapify busca globalmente y la aplicación no fuerza automáticamente una ciudad. Para que la optimización represente un reparto local, elegí un origen y pedidos de la misma ciudad. No mezcles pedidos de ciudades distintas en una sola ruta.
+- Sin `ADDRESS_SEARCH_FILTER`, Geoapify busca en todo el mundo. Para que la optimización represente un reparto local, elegí un origen y pedidos de la misma ciudad.
 
 ### Optimización y navegación
 
@@ -146,7 +158,7 @@ El panel admin optimiza los pedidos de una fecha respecto de un punto de partida
 - Google Maps puede recalcular el trazado vial y tiene límites de paradas por enlace/dispositivo. Para recorridos grandes, hay que dividir la ruta en tramos y abrir cada tramo por separado.
 - La corrección del pin es manual; todavía no hay una herramienta para confirmar automáticamente que el número de puerta coincida con el punto del mapa.
 - No se guarda un historial de rutas ni el progreso del viaje. Las paradas omitidas no cambian el estado del pedido ni lo marcan como entregado.
-- La búsqueda no está limitada a Bahía Blanca. Si el proyecto se usa solo para reparto en una ciudad, queda pendiente configurar una restricción de ciudad o validar la localidad al guardar cada pedido.
+- El filtro de zona limita las sugerencias de búsqueda. El backend no valida que las coordenadas de un pedido caigan dentro de la zona, y el pin se puede mover fuera de ella.
 
 
 
@@ -177,7 +189,7 @@ El repositorio implementa una estrategia de ramas estructurada para asegurar la 
 La aplicación tiene frontend, API y base de datos PostgreSQL como servicios separados. Para desplegarla en Render:
 
 1. Crear una base PostgreSQL y un servicio Web para el backend con directorio raíz `backend`, comando de instalación `npm install` y comando de inicio `npm start`.
-2. Configurar en el backend `NODE_ENV=production`, `DATABASE_URL` con la URL interna de PostgreSQL, `ADMIN_PASS`, `JWT_SECRET`, `GEOAPIFY_API_KEY` y `FRONTEND_URL` con el origen público exacto del frontend. Generar un secreto JWT aleatorio de al menos 32 bytes. No reutilizar claves de demo con datos reales. `GEOAPIFY_API_KEY` es necesaria para el autocompletado y la optimización de rutas.
+2. Configurar en el backend `NODE_ENV=production`, `DATABASE_URL` con la URL interna de PostgreSQL, `ADMIN_PASS`, `JWT_SECRET`, `GEOAPIFY_API_KEY` y `FRONTEND_URL` con el origen público exacto del frontend. Generar un secreto JWT aleatorio de al menos 32 bytes. No reutilizar claves de demo con datos reales. `GEOAPIFY_API_KEY` es necesaria para el autocompletado y la optimización de rutas. `ADDRESS_SEARCH_FILTER` es opcional (ver [zona de búsqueda](#zona-de-búsqueda-configurable)).
 3. Crear el frontend como sitio estático con directorio raíz `frontend`, comando de build `npm install && npm run build` y directorio de publicación `dist`.
 4. Configurar `VITE_API_URL` en el frontend con la URL pública del backend más `/api`, por ejemplo `https://tu-api.onrender.com/api`. Esta URL es pública; no poner contraseñas ni secretos en variables `VITE_*`.
 5. Cada vez que cambie una variable `VITE_*`, volver a generar el build del frontend.

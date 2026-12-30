@@ -29,6 +29,20 @@ describe('Geoapify service', () => {
     expect(String(fetchMock.mock.calls[0]?.[0])).toContain('apiKey=test-key');
   });
 
+  it.each([
+    ['restricts the search when the area is configured', 'circle:-62.2663,-38.7183,40000', 'circle:-62.2663,-38.7183,40000'],
+    ['searches worldwide when the area is empty', '  ', null],
+  ])('%s', async (_name, configured, expected) => {
+    vi.stubEnv('GEOAPIFY_API_KEY', 'test-key');
+    vi.stubEnv('ADDRESS_SEARCH_FILTER', configured);
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ results: [] })));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await searchAddresses('Alem 100');
+
+    expect(new URL(String(fetchMock.mock.calls[0]?.[0])).searchParams.get('filter')).toBe(expected);
+  });
+
   it('returns optimized stop order and route details', async () => {
     vi.stubEnv('GEOAPIFY_API_KEY', 'test-key');
     const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({
